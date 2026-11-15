@@ -1,0 +1,22 @@
+{
+  "appName": "Persona",
+  "sessionTtlMin": 120,
+  "maxUsers": 500,
+  "maxTopics": 10,
+  "defaultStories": 5,
+  "maxStories": 10,
+  "freshnessHours": 48,
+  "sendWindowMin": 120,
+  "maxAttemptsPerDay": 3,
+  "loginMaxFails": 5,
+  "lockoutMin": 15,
+  "rateMaxPerMin": 20,
+  "globalRateMaxPerMin": 600,
+  "maxMessageLength": 400,
+  "verifyTtlMin": 30,
+  "verifyMaxTries": 5,
+  "maxRegistrationsPerHour": 30,
+  "maxTopicFetch": 15,
+  "unverifiedPurgeHours": 24,
+  "seenMemory": 200
+}
