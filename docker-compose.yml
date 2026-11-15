@@ -1,0 +1,23 @@
+# Local test stack: n8n + Mailpit (a fake SMTP server with a web inbox, so no real email account is needed)
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.22.6   # version utilisee lors des tests manuels (npx n8n 2.22.6)
+    ports:
+      - "5678:5678"
+    environment:
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto   # required: the Code nodes hash passwords with Node's crypto
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      - N8N_SECURE_COOKIE=false               # local http only; remove behind https
+    volumes:
+      - n8n_data:/home/node/.n8n
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"   # web inbox -> http://localhost:8025
+      - "1025:1025"   # SMTP
+    environment:
+      - MP_SMTP_AUTH_ACCEPT_ANY=1
+      - MP_SMTP_AUTH_ALLOW_INSECURE=1
+volumes:
+  n8n_data:
