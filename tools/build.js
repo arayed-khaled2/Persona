@@ -170,7 +170,14 @@ const workflow = {
   nodes,
   connections,
   active: false,
-  settings: { executionOrder: 'v1' },
+  // Sécurité : n8n ne garde plus les exécutions réussies.
+  // Sinon, le message "register email motdepasse accepte" tapé dans le chat
+  // resterait lisible en clair dans l'onglet Executions de n8n.
+  settings: {
+    executionOrder: 'v1',
+    saveDataSuccessExecution: 'none', // exécutions réussies : rien n'est enregistré
+    saveManualExecutions: false,      // tests lancés depuis l'éditeur : rien non plus
+  },
   pinData: {},
   tags: [],
 };

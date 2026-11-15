@@ -39,11 +39,25 @@ function parseAiResult(resp, candidateCount, limit) {
   const out = [];
   for (const s of obj.selected) {
     if (!s || !Number.isInteger(s.id) || s.id < 0 || s.id >= candidateCount || used.has(s.id)) continue;
-    const summary = stripHtml(String(s.summary || '')).slice(0, 300);
+    const summary = removeLinks(stripHtml(String(s.summary || ''))).slice(0, 300);
     if (!summary) continue;
     used.add(s.id);
     out.push({ id: s.id, summary });
     if (out.length >= limit) break;
   }
   return out.length ? out : null;
+}
+
+// Sécurité : enlève les liens écrits dans le texte d'un résumé.
+// Un article piégé peut pousser l'IA à écrire "visitez https://site-pirate.com" :
+// Gmail ou Outlook rendraient ce texte cliquable (phishing).
+// Les vrais liens des articles ne passent pas par ici : ils viennent de nos données.
+function removeLinks(text) {
+  const fullLinks = /\b(?:https?:\/\/|www\.)\S+/gi;  // https://..., http://..., www....
+  const bareDomains = /\b[\w.-]+\.(?:com|net|org|fr|io|co|info|xyz|ru|cn|me|app|link|ly)\b\S*/gi; // site-pirate.com
+  return text
+    .replace(fullLinks, '')
+    .replace(bareDomains, '')
+    .replace(/\s+/g, ' ') // enlève les espaces en double laissés par les suppressions
+    .trim();
 }

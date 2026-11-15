@@ -12,7 +12,7 @@ persona/
 │   ├── lib/                 <- security, storage, schedule, news, email, commands
 │   └── nodes/               <- one script per Code node
 ├── tools/build.js           <- src/ -> workflows/persona.json
-├── tests/run.js             <- 35 offline tests (auth, security, scheduling, newsletter, AI, GDPR)
+├── tests/run.js             <- 39 offline tests (auth, security, scheduling, newsletter, AI, GDPR)
 ├── docs/                    <- GDPR.md, SECURITY.md, ARCHITECTURE.md
 └── docker-compose.yml       <- n8n + Mailpit (fake inbox) for local testing
 ```
@@ -27,7 +27,7 @@ persona/
 |---|---|
 | **Chat Trigger** | The only entry point: registration, login, topics, time, export, delete... |
 | **Schedule (every minute)** | Finds users whose time slot has come (in *their* time zone). |
-| **News** | 4 RSS feeds (BBC, Guardian, TechCrunch, NPR) + one Google News search per topic, only items < 48 h old. |
+| **News** | 4 French RSS feeds (franceinfo, Le Parisien, Libération, Brut) + one Google News search per topic, only items < 48 h old. |
 | **Filtering** | Keyword scoring per user (every topic covered, duplicates and already-sent stories removed) keeps the best candidates. |
 | **AI** | An LLM picks the best stories for the reader and writes a short summary of each (optional personal "style"). If the AI is down or not configured, the keyword ranking is used instead: the newsletter always goes out. |
 | **Email** | HTML newsletter via SMTP, with a one-click unsubscribe link. |
@@ -141,11 +141,23 @@ User data lives in the workflow's *static data* (n8n's built-in persistent store
 
 Edit `src/` (or the tunables in `src/config.json`), then `node tools/build.js` and re-import the workflow.
 Feeds are the four `RSS Feed Read` nodes (change the URL, or add a node and add its name to `feeds` in
-`src/nodes/build-newsletters.js`).
+`src/nodes/select-candidates.js`).
+
+## Security notes
+
+- n8n does **not** keep successful executions of this workflow (`saveDataSuccessExecution: none` in the workflow
+  settings): otherwise the passwords typed in the chat would be readable in the *Executions* tab. Failed executions are
+  still kept for debugging. To debug temporarily: *Workflow settings -> Save successful production executions*, then
+  switch it back off.
+- AI summaries are plain text: markup is removed and any link written by the model (`https://...`, `www....`,
+  `site.com`) is deleted, so a booby-trapped article cannot slip a phishing link into the newsletter. Article links
+  always come from our own data, never from the AI.
+- Threat model and manual security tests: `docs/SECURITY.md`.
 
 ## Known limits (honest list)
 
-- Static data is shared by concurrent executions, last write wins: two chat messages in the very same millisecond could
-  lose one update. Fine for a prototype; use a database for production.
+- Static data is saved as a whole at the end of each execution: if a chat message changes something **while a newsletter
+  is being sent** (a few seconds: news fetching + AI call), that change can be overwritten. Fine for a prototype; for
+  production, store users in n8n Data Tables or Postgres (row-level updates).
 - The AI only sees headlines and snippets (not the full articles), so summaries are short and can be wrong: the email says they are AI-written. One AI call is made per user per newsletter (cost: ~1-2k tokens).
 - Locking an account after 5 failed logins protects passwords but lets someone annoy a victim for 15 minutes.

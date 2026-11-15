@@ -1,7 +1,7 @@
 {
   "name": "persona-newsletter",
   "version": "0.2.0",
-  "description": "Persona - personalised AI-free news newsletter driven by a chatbot, built as an n8n workflow",
+  "description": "Persona - personalised AI news newsletter driven by a chatbot, built as an n8n workflow",
   "private": true,
   "scripts": {
     "build": "node tools/build.js",

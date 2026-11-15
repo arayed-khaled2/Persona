@@ -59,6 +59,7 @@ async function test(name, fn) {
     assert(wf.nodes.some((n) => n.type === 'n8n-nodes-base.scheduleTrigger'));
     const s = JSON.stringify(wf);
     assert(!/"credentials"/.test(s), 'credentials key found');
+    assert.strictEqual(wf.settings.saveDataSuccessExecution, 'none', 'chat executions (passwords) must not be saved');
     assert(!/(api[_-]?key|authorization|bearer|password":)/i.test(s.replace(/password to|password must|password\b[^"]{0,40}/gi, '')), 'secret-looking text found');
   });
   await test('every Code node compiles', () => {
@@ -320,6 +321,7 @@ async function test(name, fn) {
     assert.strictEqual(m.aiUsed, true);
     assert(m.html.includes('Moon landing') && m.html.includes('Chips are up') && /ecrits par une IA/.test(m.html));
     assert(!m.html.includes('<script>') && !m.html.includes('<b>') && !m.html.includes('out of range') && !m.html.includes('duplicate id'));
+    assert(!m.html.includes('evil.example/phish'), 'no link hidden in an AI summary');
     assert(m.links.length === 2 && m.links.every((l) => prepared[0].json.candidates.some((c) => c.link === l)), 'links only come from our own data');
   });
   await test('AI down / garbage / empty answer -> keyword fallback, newsletter still sent', async () => {

@@ -15,7 +15,8 @@
 | Deviner un lien de désinscription | Jeton aléatoire de 192 bits, webhook limité à 60 requêtes/min, aucune information donnée sur un jeton invalide. |
 | Contenu malveillant dans les flux | Titres et résumés échappés, liens vérifiés ; les flux viennent d'une liste fixe (l'utilisateur ne peut pas donner d'URL : pas de SSRF). Les sujets sont encodés dans l'URL de recherche. |
 | Fuite d'identifiants dans le repo | Le JSON du workflow ne contient **aucun identifiant** (ils sont choisis dans n8n). `.gitignore` exclut `.env`. Vérifier le JSON exporté avant de le partager : `grep -i -E "password\|key\|token" workflows/persona.json`. |
-| **Injection de prompt** (un titre dit « ignore tes instructions... ») | Les articles sont envoyés au modèle comme des *données* JSON ; le prompt système lui interdit de leur obéir ; le modèle ne peut répondre qu'avec des numéros d'articles et des résumés courts ; les liens viennent toujours de nos données ; les résumés sont nettoyés et échappés. Pire cas : un résumé bizarre, jamais une fuite, un faux lien ou une action. (tests : « AI answer is used, validated and escaped », « prompt: untrusted articles... ») |
+| **Injection de prompt** (un titre dit « ignore tes instructions... ») | Les articles sont envoyés au modèle comme des *données* JSON ; le prompt système lui interdit de leur obéir ; le modèle ne peut répondre qu'avec des numéros d'articles et des résumés courts ; les liens viennent toujours de nos données ; les résumés sont nettoyés et échappés, et tout lien écrit par le modèle dans le texte d'un résumé est supprimé (`removeLinks`), sinon Gmail le rendrait cliquable (phishing). Pire cas : un résumé bizarre, jamais une fuite, un faux lien ou une action. (tests : « AI answer is used, validated and escaped », « prompt: untrusted articles... ») |
+| **Mots de passe visibles dans l'historique de n8n** | Le message `register email motdepasse accepte` arrivait tel quel dans le Chat Trigger, et n8n l'enregistrait dans l'onglet *Executions*. Correction : `saveDataSuccessExecution: 'none'` dans les paramètres du workflow (`tools/build.js`) ; seules les exécutions en erreur restent enregistrées, pour déboguer. (test : « has a Chat Trigger... ») |
 | Abus du `style` | 3 à 120 caractères, lettres/chiffres/ponctuation simple, placé sous les règles dans le prompt. |
 | Données personnelles envoyées au fournisseur d'IA | Seulement les sujets, le style et des titres publics. Jamais d'email, de jeton ni de hash (testé). |
 | Panne de l'IA / abus de coût | Repli sur le classement par mots-clés ; un appel par newsletter, max 3 tentatives/jour/utilisateur, 500 comptes max, `sendnow` limité à 3/heure. |
@@ -34,6 +35,6 @@
 ## Risques restants
 
 - Les mots de passe passent par la fenêtre de chat : déployer en HTTPS.
-- Les messages du chat (donc les mots de passe tapés) sont visibles dans l'onglet *Executions* de n8n tant que l'enregistrement des exécutions réussies est activé : le désactiver en production (*Workflow settings*).
+- Les exécutions **en erreur** restent enregistrées dans n8n (pour déboguer) : si le chat plante sur une inscription, le message tapé y reste visible. n8n garde aussi une copie cachée des exécutions supprimées pendant environ une heure.
 - Stockage en « static data » : écritures concurrentes possibles, voir le README. Utiliser une vraie base de données en production.
 - Le blocage permet à un attaquant de bloquer un email connu pendant 15 minutes (compromis disponibilité / confidentialité).
