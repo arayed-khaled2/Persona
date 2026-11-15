@@ -96,8 +96,8 @@ const nodes = [
   codeNode('Topic news', ['storage', 'news'], 'topic-news', [1040, 500], { alwaysOutputData: true }),
   rssNode('franceinfo', 'https://www.francetvinfo.fr/titres.rss', [1300, 500]),
   rssNode('Le Parisien', 'https://feeds.leparisien.fr/leparisien/rss', [1560, 500]),
-  rssNode('Libération', 'http://rss.liberation.fr/rss/latest/', [1820, 500]),
-  rssNode('Brut', 'https://www.brut.media/rss/fr/france.xml', [2080, 500]),
+  rssNode('Libération', 'https://www.liberation.fr/arc/outboundfeeds/rss/?outputType=xml', [1820, 500]),
+  rssNode('Le Monde', 'https://www.lemonde.fr/rss/une.xml', [2080, 500]),
   codeNode('Select candidates', ['security', 'storage', 'schedule', 'news', 'ai'], 'select-candidates', [2340, 500]),
   {
     // Any OpenAI-compatible chat API. Fails open: on error the keyword ranking is used (see Compose newsletters).
@@ -155,8 +155,8 @@ const connections = {
     'Topic news': { main: [[link('franceinfo')]] },
   'franceinfo': { main: [[link('Le Parisien')]] },
   'Le Parisien': { main: [[link('Libération')]] },
-  'Libération': { main: [[link('Brut')]] },
-  'Brut': { main: [[link('Select candidates')]] },
+  'Libération': { main: [[link('Le Monde')]] },
+  'Le Monde': { main: [[link('Select candidates')]] },
   'Select candidates': { main: [[link('AI summarize')]] },
   'AI summarize': { main: [[link('Compose newsletters')]] },
   'Compose newsletters': { main: [[link('Send newsletter')]] },

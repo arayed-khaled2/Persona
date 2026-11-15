@@ -18,7 +18,7 @@ persona/
 ```
 
 > **Language:** the chatbot, the emails and the AI summaries are in **French**, the sources are French newspapers
-> (franceinfo, Le Parisien, Libération, Brut) + Google News France. The commands themselves stay in English.
+> (franceinfo, Le Parisien, Libération, Le Monde) + Google News France. The commands themselves stay in English.
 > Other languages: change the feed URLs in `tools/build.js`, the `hl=fr&gl=FR&ceid=FR:fr` part of `src/nodes/topic-news.js` and the texts.
 
 ## How it works (30 seconds)
@@ -27,7 +27,7 @@ persona/
 |---|---|
 | **Chat Trigger** | The only entry point: registration, login, topics, time, export, delete... |
 | **Schedule (every minute)** | Finds users whose time slot has come (in *their* time zone). |
-| **News** | 4 French RSS feeds (franceinfo, Le Parisien, Libération, Brut) + one Google News search per topic, only items < 48 h old. |
+| **News** | 4 French RSS feeds (franceinfo, Le Parisien, Libération, Le Monde) + one Google News search per topic, only items < 48 h old. |
 | **Filtering** | Keyword scoring per user (every topic covered, duplicates and already-sent stories removed) keeps the best candidates. |
 | **AI** | An LLM picks the best stories for the reader and writes a short summary of each (optional personal "style"). If the AI is down or not configured, the keyword ranking is used instead: the newsletter always goes out. |
 | **Email** | HTML newsletter via SMTP, with a one-click unsubscribe link. |
@@ -123,8 +123,10 @@ Two ways, both work with the Docker/Mailpit setup (read the email at <http://loc
   wait for 14:10. A user is "due" from the chosen minute up to 2 hours after it (so a restart does not lose the
   slot) and receives **at most one newsletter per day**; changing the time with `time ...` re-arms it.
 
-To watch it run, open **Executions** in n8n: each minute you will see a run of `Every minute`; when a user is due
-it goes through the RSS nodes, `Select candidates`, `AI summarize`, `Compose newsletters`, `Send newsletter` and `Mark sent`.
+Successful executions are not saved (security, see *Security notes*), so check the result in the inbox (Mailpit).
+To watch a run step by step, temporarily enable *Workflow settings -> Save successful production executions*, then
+switch it back off: a due user goes through the RSS nodes, `Select candidates`, `AI summarize`, `Compose newsletters`,
+`Send newsletter` and `Mark sent`.
 
 Full manual test checklist (security, GDPR, edge cases): `docs/GDPR.md`, `docs/SECURITY.md`.
 Automated tests (no n8n needed, Node 18+): `npm test` (or `node tools/build.js && node tests/run.js`).

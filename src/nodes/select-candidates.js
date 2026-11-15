@@ -2,7 +2,7 @@
 // (fresh, unseen, every topic covered) and prepare the AI request. Nothing is sent to the model here.
 const db = getDb();
 const now = new Date();
-const feeds = ['franceinfo', 'Le Parisien', 'Libération', 'Brut', 'Topic news'];
+const feeds = ['franceinfo', 'Le Parisien', 'Libération', 'Le Monde', 'Topic news'];
 let news = [];
 for (const name of feeds) {
   // every story gets a source: Google News items already have one, RSS items take the name of their feed
